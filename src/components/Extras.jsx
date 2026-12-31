@@ -19,8 +19,8 @@ export function HeartLights(){
  useFrame(({clock},dt)=>{
   n.current=Math.min(150,n.current+Math.min(dt,.05)*45)
   for(let i=0;i<150;i++){
-   const a=i/150*Math.PI*2,s=.2
-   dummy.position.set(16*Math.sin(a)**3*s,3.2+(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*s,-19.4)
+   const a=i/150*Math.PI*2,s=.23
+   dummy.position.set(16*Math.sin(a)**3*s,3.4+(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*s,-19.65)
    dummy.scale.setScalar(i<n.current?.035+Math.max(0,Math.sin(clock.elapsedTime*3+i))*.025:0)
    dummy.updateMatrix();ref.current.setMatrixAt(i,dummy.matrix)
   }
@@ -46,8 +46,8 @@ export function Princess(){
   const t=new CanvasTexture(c);t.colorSpace=SRGBColorSpace;return t
  },[])
  return <group position={[0,0,-19.5]}>
-  <mesh position={[0,2.7,-.06]}><boxGeometry args={[1.4,2.36,.08]}/><meshStandardMaterial color="#e3bd74" metalness={.8} roughness={.3} emissive="#5a3c0a"/></mesh>
-  <mesh position-y={2.7}><planeGeometry args={[2.2*photo.image.width/photo.image.height,2.2]}/><meshBasicMaterial map={photo} toneMapped={false}/></mesh>
-  <mesh position-y={4.1}><planeGeometry args={[2.5,.35]}/><meshBasicMaterial map={caption} toneMapped={false}/></mesh>
+  <mesh position={[0,3.2,-.06]}><boxGeometry args={[1.88,3.18,.08]}/><meshStandardMaterial color="#e3bd74" metalness={.8} roughness={.3} emissive="#5a3c0a"/></mesh>
+  <mesh position-y={3.2}><planeGeometry args={[3*photo.image.width/photo.image.height,3]}/><meshBasicMaterial map={photo} toneMapped={false}/></mesh>
+  <mesh position-y={5.05}><planeGeometry args={[3,.42]}/><meshBasicMaterial map={caption} toneMapped={false}/></mesh>
  </group>
 }
