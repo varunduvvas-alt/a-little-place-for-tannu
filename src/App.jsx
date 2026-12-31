@@ -46,7 +46,7 @@ export default function App(){
   <Canvas shadows dpr={[1,1.75]} camera={{position:[0,3.2,7.7],fov:55}}><GameScene phase={phase} input={input} near={near} setNear={setNear} onPick={open} paused={view!==null} onReady={()=>setReady(true)}/></Canvas>
   <div className={'intro'+(phase==='open'?'':' gone')}><h1>A LITTLE PLACE FOR TANNU</h1><p>Something special has been waiting for you...</p><button onClick={()=>{startSound();setPhase('play')}}>Start</button></div>
   {phase!=='open'&&<button className="sound" aria-label="Toggle sound" onClick={()=>{mute(!quiet);setQuiet(!quiet)}}>{quiet?'🔇':'🔊'}</button>}
-  {phase==='play'&&view===null&&<><Stick input={input}/><div className="hint">{near===null?'Walk to the glowing arch. WASD, arrows or joystick':<button onClick={act}>{near==='end'?'Step into the light (E)':'View photo (E)'}</button>}</div></>}
+  {phase==='play'&&view===null&&<><Stick input={input}/><div className="hint">{near===null?'Walk to the glowing arch. WASD to move, drag to look':<button onClick={act}>{near==='end'?'Step into the light (E)':'View photo (E)'}</button>}</div></>}
   {view!==null&&<div className="viewer" onClick={()=>setView(null)}><figure><img src={photos[view]} alt={'Tannu, photo '+(view+1)}/><button>Close</button></figure></div>}
   {phase==='propose'&&ready&&<Proposal onYes={yes}/>}
   {phase==='yes'&&<div className="screen"><h2>YAYYYYY! 🥹❤️</h2><p>You just made my New Year special!</p><p>I can't wait for our date, Tan! 💗</p><small>{mail}</small></div>}
