@@ -24,3 +24,10 @@ figure img{display:block;max-width:85vw;max-height:74dvh;margin-bottom:10px}
 @keyframes pulse{to{scale:1.08}}
 .dodge{position:relative;height:100px;margin-top:10px}
 .no{position:absolute;padding:.45rem 1rem;transition:left .2s,top .2s,rotate .2s}
+#root::after{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,#0000 55%,#2a0d1ca6)}
+.screen{border-color:#c9a262;border-radius:4px}
+.sound{display:none}
+.bubble{display:block;background:#fff;padding:7px 14px;border-radius:14px;white-space:nowrap;font-weight:800;box-shadow:0 4px 14px #0003;animation:in .4s}
+.intro button{background:linear-gradient(135deg,#f6dca0,#c99a4e);color:#3b1426;box-shadow:0 0 30px #f6dca066}
+@media(orientation:landscape){.screen{left:auto;right:2vw;top:50%;translate:0 -50%;width:min(32vw,460px);min-width:270px}.screen h2{font-size:clamp(1.2rem,2.4vw,2rem)}}
+@media(orientation:portrait){.screen{top:auto;bottom:1dvh;max-height:46dvh;width:94vw}}
