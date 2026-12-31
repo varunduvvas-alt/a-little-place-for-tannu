@@ -1,0 +1,26 @@
+html,body,#root{margin:0;height:100%;overflow:hidden;background:#1a0d16;font-family:Nunito,sans-serif;color:#5b2438;touch-action:none}
+button{font:800 1rem Nunito,sans-serif;border:0;border-radius:99px;padding:.7rem 1.6rem;background:#fff;color:#a8325a;cursor:pointer}
+h1,h2,h3{font-family:'Cormorant Garamond',serif;margin:.3rem 0}
+.intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1rem;color:#ffe9ef;background:radial-gradient(#ffd6e4 1px,transparent 2px) 0 0/70px 90px,radial-gradient(#4a1f38,#140912);transition:opacity 1.5s,visibility 1.5s;animation:drift 30s linear infinite}
+.intro h1{font-size:clamp(2.2rem,7vw,4.5rem);animation:in 2s}
+@keyframes drift{to{background-position:70px -360px,0 0}}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.gone{opacity:0;visibility:hidden}
+.tag{background:#fffc;padding:2px 9px;border-radius:99px;font-size:12px;white-space:nowrap}
+.sound{position:fixed;z-index:10;right:12px;top:12px;padding:.5rem .7rem}
+.hint{position:fixed;z-index:10;left:50%;bottom:20px;translate:-50%;width:max-content;max-width:60vw;text-align:center;background:#fffd;padding:.4rem .8rem;border-radius:99px}
+.stick{display:none;position:fixed;z-index:11;left:16px;bottom:80px;width:100px;height:100px;border-radius:50%;background:#fff6}
+.stick i{position:absolute;left:28px;top:28px;width:44px;height:44px;border-radius:50%;background:#d9608a}
+@media(pointer:coarse){.stick{display:block}}
+.viewer{position:fixed;inset:0;z-index:15;background:#1a0d16cc;display:grid;place-items:center;perspective:900px}
+figure{margin:0;padding:12px;background:#fff8f4;text-align:center;box-shadow:0 30px 60px #0008;animation:flip .6s}
+figure img{display:block;max-width:85vw;max-height:74dvh;margin-bottom:10px}
+@keyframes flip{from{opacity:0;transform:rotateY(35deg) scale(.7)}}
+.screen{position:fixed;z-index:10;left:50%;top:2dvh;translate:-50%;width:min(88vw,520px);max-height:94dvh;overflow:auto;box-sizing:border-box;text-align:center;padding:.8rem 1.2rem;background:#fff6f8ee;border:8px solid #3b2630;box-shadow:0 0 45px #ff9fc0;animation:in 1s}
+.screen p{margin:.3rem 0;animation:in 1.5s}
+.screen h2{font-size:clamp(1.4rem,4.5vw,2.2rem);animation:in 2.5s}
+.yes{background:#d9356c;color:#fff;font-size:1.4rem;box-shadow:0 0 22px #ff7ca8;animation:pulse 1.4s infinite alternate}
+.yes:hover{filter:brightness(1.15)}
+@keyframes pulse{to{scale:1.08}}
+.dodge{position:relative;height:100px;margin-top:10px}
+.no{position:absolute;padding:.45rem 1rem;transition:left .2s,top .2s,rotate .2s}
