@@ -1,5 +1,5 @@
 import {Component,Suspense} from 'react'
-import {useTexture,Sparkles,RoundedBox} from '@react-three/drei'
+import {useTexture,Sparkles,RoundedBox,MeshReflectorMaterial,Environment,Lightformer,Stars} from '@react-three/drei'
 import {SRGBColorSpace,DoubleSide} from 'three'
 import photos from '../data/photos'
 export const spots=photos.map((_,i)=>({x:i%2?6.85:-6.85,z:1-Math.floor(i/2)*5.5}))
@@ -11,9 +11,11 @@ function Photo({url}){
 }
 const Mat=({c,e})=><meshStandardMaterial color={c} emissive={e||'#000'} roughness={.7} side={DoubleSide}/>
 const Cyl=({p,a,c})=><mesh position={p} castShadow receiveShadow><cylinderGeometry args={a}/><Mat c={c}/></mesh>
+const phone=matchMedia('(pointer:coarse)').matches
+const Gold=({lit})=><meshStandardMaterial color="#e3bd74" metalness={.9} roughness={.25} emissive={lit?'#9a6a14':'#000'}/>
 export default function Gallery({near,onPick}){
  return <group>
-  <mesh rotation-x={-Math.PI/2} position-z={-6} receiveShadow><planeGeometry args={[14,28]}/><Mat c="#ead8d2"/></mesh>
+  <mesh rotation-x={-Math.PI/2} position-z={-6} receiveShadow><planeGeometry args={[14,28]}/>{phone?<Mat c="#ead8d2"/>:<MeshReflectorMaterial color="#e6d2cd" resolution={1024} blur={[300,80]} mixBlur={1} mixStrength={.8} mirror={.45} roughness={.6} metalness={.1}/>}</mesh>
   <mesh rotation-x={-Math.PI/2} position={[0,.005,-6]} receiveShadow><planeGeometry args={[3,27]}/><Mat c="#d9899f"/></mesh>
   {[-7,7].map(x=><group key={x}>
    <mesh position={[x,2.7,-6]} rotation-y={-Math.sign(x)*Math.PI/2} receiveShadow><planeGeometry args={[28,5.4]}/><Mat c="#fbeff0"/></mesh>
@@ -23,11 +25,14 @@ export default function Gallery({near,onPick}){
   {[-20,8].map(z=><mesh key={z} position={[0,2.7,z]}><planeGeometry args={[14,5.4]}/><Mat c="#f6dfe4"/></mesh>)}
   {[4,-2,-8,-14].map(z=><group key={z}>
    <mesh position={[0,5.4,z]}><boxGeometry args={[14,.25,.4]}/><Mat c="#e8c3cc"/></mesh>
-   <mesh position={[0,4.9,z]}><sphereGeometry args={[.25,16,12]}/><meshBasicMaterial color="#fff0cf"/></mesh>
+   <mesh position={[0,4.9,z]}><sphereGeometry args={[.2,16,12]}/><meshBasicMaterial color="#fff0cf"/></mesh>
+   {[[.8,4.8],[.45,4.55]].map(([r,y])=><group key={r} position-y={y}><mesh rotation-x={Math.PI/2}><torusGeometry args={[r,.035,8,40]}/><Gold/></mesh>
+    {Array.from({length:10},(_,n)=><mesh key={n} position={[Math.cos(n*.628)*r,-.13,Math.sin(n*.628)*r]}><octahedronGeometry args={[.07]}/><meshBasicMaterial color="#fff6e8"/></mesh>)}</group>)}
    <pointLight position={[0,4.5,z]} intensity={8} color="#ffd9c4"/>
   </group>)}
   {spots.map((s,i)=><group key={i} position={[s.x,2.2,s.z]} rotation-y={-Math.sign(s.x)*Math.PI/2} onClick={e=>{e.stopPropagation();if(e.delta<6)onPick(i)}}>
-   <mesh position-z={-.07} castShadow><boxGeometry args={[2.05,3.35,.1]}/><Mat c={near===i?'#ffd36e':'#a8794f'} e={near===i?'#8a5a10':undefined}/></mesh>
+   <mesh position-z={-.07} castShadow><boxGeometry args={[2.1,3.4,.1]}/><meshStandardMaterial color="#fff8f0"/></mesh>
+   {[[0,1.72,2.3,.14],[0,-1.72,2.3,.14],[-1.08,0,.14,3.5],[1.08,0,.14,3.5]].map(([x,y,w,h])=><mesh key={x+','+y} position={[x,y,0]} castShadow><boxGeometry args={[w,h,.16]}/><Gold lit={near===i}/></mesh>)}
    <Safe><Suspense fallback={null}><Photo url={photos[i]}/></Suspense></Safe>
    <mesh position={[0,1.95,.2]}><boxGeometry args={[.9,.07,.15]}/><meshBasicMaterial color="#ffe7b8"/></mesh>
   </group>)}
@@ -46,6 +51,12 @@ export default function Gallery({near,onPick}){
   </group>)}
   <Cyl p={[0,.02,-16.5]} a={[2.6,2.6,.05,48]} c="#fff1d6"/>
   <mesh position={[0,0,-19.8]}><torusGeometry args={[2.8,.14,12,48,Math.PI]}/><meshBasicMaterial color="#ff9fc0"/></mesh>
+  <Stars radius={40} depth={20} count={1500} factor={3} fade/>
+  <Environment resolution={128} environmentIntensity={.35}>
+   <Lightformer intensity={3} position={[0,5,-5]} scale={[10,10,1]} color="#fff1e0"/>
+   <Lightformer intensity={2} position={[-6,2,2]} scale={[4,4,1]} color="#ffc4d6"/>
+   <Lightformer intensity={2} position={[6,2,-10]} scale={[4,4,1]} color="#ffe2b0"/>
+  </Environment>
   <Sparkles count={150} scale={[13,4,27]} position={[0,2.5,-6]} size={3} speed={.3} color="#ffc4d6"/>
  </group>
 }

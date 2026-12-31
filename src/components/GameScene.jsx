@@ -1,6 +1,8 @@
-import {useEffect,useMemo,useRef} from 'react'
+import {useEffect,useMemo,useRef,useState,Suspense} from 'react'
 import {useFrame,useThree} from '@react-three/fiber'
 import {Vector3,Shape,DoubleSide,MathUtils} from 'three'
+import {Petals,Fireworks} from './Effects'
+import {Compliments,HeartLights,Lanterns,Princess} from './Extras'
 import Character from './Character'
 import Gallery,{spots,blocks} from './Gallery'
 function collide(p){
@@ -21,7 +23,7 @@ function Confetti(){
  return bits.map((b,i)=><mesh key={i} ref={e=>refs.current[i]=e} scale={b.h?.13:.08}>{b.h?<shapeGeometry args={[heart]}/>:<planeGeometry args={[1,1.6]}/>}<meshBasicMaterial color={['#ff5c8a','#ffc2d4','#ffd36e','#fff'][i%4]} side={DoubleSide}/></mesh>)
 }
 export default function GameScene({phase,input,near,setNear,onPick,paused,onReady}){
- const v=useRef(),t=useRef(),vel=useRef(new Vector3()),look=useRef(new Vector3(0,1.5,0)),was=useRef(false),amb=useRef(),spot=useRef(),done=useRef(false),yaw=useRef(0),gl=useThree(s=>s.gl)
+ const v=useRef(),t=useRef(),vel=useRef(new Vector3()),look=useRef(new Vector3(0,1.5,0)),was=useRef(false),since=useRef(0),amb=useRef(),spot=useRef(),done=useRef(false),yaw=useRef(0),gl=useThree(s=>s.gl)
  useEffect(()=>{
   let id=null,x=0
   const down=e=>{id=e.pointerId;x=e.clientX}
@@ -32,6 +34,13 @@ export default function GameScene({phase,input,near,setNear,onPick,paused,onRead
   return ()=>{el.removeEventListener('pointerdown',down);removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)}
  },[gl])
  useEffect(()=>{v.current.g.position.set(0,0,4);t.current.g.position.set(.9,0,5.4);v.current.g.rotation.y=t.current.g.rotation.y=Math.PI},[])
+ const [say,setSay]=useState(['',''])
+ useEffect(()=>{
+  setSay(['',''])
+  const lines=phase==='play'?[[900,['Follow me, Tannu 💗','']],[3400,['','Okay, coming! 🥰']],[5800,['','']]]:phase==='yes'?[[300,['','Yes!! 🥹💗']]]:[]
+  const ids=lines.map(([ms,l])=>setTimeout(()=>setSay(l),ms))
+  return ()=>ids.forEach(clearTimeout)
+ },[phase])
  useFrame(({camera,size},delta)=>{
   const dt=Math.min(delta,.05),V=v.current,T=t.current,p=V.g.position,tall=size.width<size.height
   const staged=phase==='propose'||phase==='yes'
@@ -48,8 +57,9 @@ export default function GameScene({phase,input,near,setNear,onPick,paused,onRead
     V.anim.kneel=Math.min(1,V.anim.kneel+dt*.4)
     if(V.anim.kneel===1&&!done.current){done.current=true;onReady()}
    }
+   T.g.position.y=phase==='yes'?Math.abs(Math.sin(performance.now()/220))*.16:0
    const orbit=phase==='yes'?Math.sin(performance.now()/2500)*.45:0,d=tall?7:4.8
-   cam.set(Math.sin(orbit)*d,1.9,-16.5+Math.cos(orbit)*d);aim.set(0,2.4,-16.5)
+   cam.set(Math.sin(orbit)*d,1.9,-16.5+Math.cos(orbit)*d);aim.set(0,tall?.6:2.4,-16.5)
   }else{
    const i=input.current,on=phase==='play'&&!paused
    const dir=new Vector3(on?i.x:0,0,on?i.z:0);if(dir.length()>1)dir.normalize()
@@ -66,7 +76,9 @@ export default function GameScene({phase,input,near,setNear,onPick,paused,onRead
    if(n!==near)setNear(n)
    cam.set(MathUtils.clamp(p.x+Math.sin(a)*r,-6.5,6.5),3.2,MathUtils.clamp(p.z+Math.cos(a)*r,-19.3,7.7));aim.set(p.x-Math.sin(a),1.4,p.z-Math.cos(a))
   }
-  const s=1-Math.exp(-4*dt)
+  if(phase==='open'){cam.set(-5,4.8,-1);aim.set(3,1.5,-11)}
+  if(phase==='play')since.current+=dt
+  const s=1-Math.exp(-(since.current<3?1.3:4)*dt)
   camera.position.lerp(cam,s);look.current.lerp(aim,s);camera.lookAt(look.current)
   amb.current.intensity=MathUtils.lerp(amb.current.intensity,phase==='propose'?.6:1.5,s)
   spot.current.intensity=MathUtils.lerp(spot.current.intensity,staged?30:0,s)
@@ -77,7 +89,9 @@ export default function GameScene({phase,input,near,setNear,onPick,paused,onRead
   <directionalLight position={[4,9,3]} intensity={1} castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={24} shadow-camera-bottom={-24}/>
   <pointLight ref={spot} position={[0,3.5,-15]} color="#ffe3c2" intensity={0}/>
   <Gallery near={near} onPick={i=>phase==='play'&&onPick(i)}/>
-  <Character ref={v} name="Varun"/><Character ref={t} name="Tannu" girl/>
-  {phase==='yes'&&<Confetti/>}
+  <Character ref={v} name="Varun" say={say[0]}/><Character ref={t} name="Tannu" girl say={say[1]}/>
+  <Petals/><Compliments/>
+  {(phase==='propose'||phase==='yes')&&<><HeartLights/><Suspense fallback={null}><Princess/></Suspense></>}
+  {phase==='yes'&&<><Confetti/><Fireworks/><Lanterns/></>}
  </>
 }
