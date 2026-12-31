@@ -3,13 +3,13 @@ import {Canvas} from '@react-three/fiber'
 import GameScene from './components/GameScene'
 import photos from './data/photos'
 import {sendAcceptance} from './services/emailService'
-const quips=['Are you sure? 🥺','Wrong button, Tan 😂','Nice try!','This option is unavailable 🤭']
+const quips=['Are you sure? 🥺','Wrong button, Tannu 😂','Nice try!','This option is unavailable 🤭']
 function Proposal({onYes}){
  const [no,setNo]=useState({x:62,y:20,n:0})
  const dodge=e=>{e.preventDefault();setNo(o=>({x:(o.x+25+Math.random()*30)%70,y:Math.random()*55,n:o.n+1}))}
  const close=e=>{const r=e.currentTarget.querySelector('.no').getBoundingClientRect();if(Math.hypot(e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2)<75)dodge(e)}
  return <div className="screen" onPointerMove={close}>
-  <h3>Hey Tan... ❤️</h3><p>You are the most beautiful person I've ever known, and the cutest of all.</p>
+  <h3>Hey Tannu... ❤️</h3><p>You are the most beautiful person I've ever known, and the cutest of all.</p>
   <h2>WILL YOU GO ON A DATE WITH ME THIS NEW YEAR?</h2>
   <button className="yes" onClick={onYes}>YES 💗</button>
   <div className="dodge"><button className="no" style={{left:no.x+'%',top:no.y+'%',rotate:(no.n%2?8:-8)+'deg'}} onPointerEnter={dodge} onPointerDown={dodge} onClick={dodge}>NO 🙈</button></div>
@@ -43,11 +43,11 @@ export default function App(){
   sendAcceptance().then(()=>setMail('Notification sent! 💌'),()=>setMail("Your YES was received, but the email notification couldn't be sent."))
  }
  return <>
-  <Canvas shadows dpr={[1,1.75]} camera={{position:[0,3.2,7.7],fov:55}}><GameScene phase={phase} input={input} near={near} setNear={setNear} onPick={open} paused={view!==null} onReady={()=>setReady(true)}/></Canvas>
+  <Canvas shadows dpr={[1,2]} camera={{position:[0,3.2,7.7],fov:55}}><GameScene phase={phase} input={input} near={near} setNear={setNear} onPick={open} paused={view!==null} onReady={()=>setReady(true)}/></Canvas>
   <div className={'intro'+(phase==='open'?'':' gone')}><h1>A LITTLE PLACE FOR TANNU</h1><p>Something special has been waiting for you...</p><button onClick={()=>{setPhase('play')}}>Start</button></div>
   {phase==='play'&&view===null&&<><Stick input={input}/><div className="hint">{near===null?'Walk to the glowing arch. WASD to move, drag to look':<button onClick={act}>{near==='end'?'Step into the light (E)':'View photo (E)'}</button>}</div></>}
   {view!==null&&<div className="viewer" onClick={()=>setView(null)}><figure><img src={photos[view]} alt={'Tannu, photo '+(view+1)}/><button>Close</button></figure></div>}
   {phase==='propose'&&ready&&<Proposal onYes={yes}/>}
-  {phase==='yes'&&<div className="screen"><h2>YAYYYYY! 🥹❤️</h2><p>You just made my New Year special!</p><p>I can't wait for our date, Tan! 💗</p><small>{mail}</small><br/><button className="yes" onClick={back}>Back to the gallery</button></div>}
+  {phase==='yes'&&<div className="screen"><h2>YAYYYYY! 🥹❤️</h2><p>You just made my New Year special!</p><p>I can't wait for our date, Tannu! 💗</p><small>{mail}</small><br/><button className="yes" onClick={back}>Back to the gallery</button></div>}
  </>
 }
