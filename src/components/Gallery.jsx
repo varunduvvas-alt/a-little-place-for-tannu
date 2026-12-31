@@ -26,7 +26,7 @@ export default function Gallery({near,onPick}){
    <mesh position={[0,4.9,z]}><sphereGeometry args={[.25,16,12]}/><meshBasicMaterial color="#fff0cf"/></mesh>
    <pointLight position={[0,4.5,z]} intensity={8} color="#ffd9c4"/>
   </group>)}
-  {spots.map((s,i)=><group key={i} position={[s.x,2.2,s.z]} rotation-y={-Math.sign(s.x)*Math.PI/2} onClick={e=>{e.stopPropagation();onPick(i)}}>
+  {spots.map((s,i)=><group key={i} position={[s.x,2.2,s.z]} rotation-y={-Math.sign(s.x)*Math.PI/2} onClick={e=>{e.stopPropagation();if(e.delta<6)onPick(i)}}>
    <mesh position-z={-.07} castShadow><boxGeometry args={[2.05,3.35,.1]}/><Mat c={near===i?'#ffd36e':'#a8794f'} e={near===i?'#8a5a10':undefined}/></mesh>
    <Safe><Suspense fallback={null}><Photo url={photos[i]}/></Suspense></Safe>
    <mesh position={[0,1.95,.2]}><boxGeometry args={[.9,.07,.15]}/><meshBasicMaterial color="#ffe7b8"/></mesh>

@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useRef} from 'react'
-import {useFrame} from '@react-three/fiber'
+import {useFrame,useThree} from '@react-three/fiber'
 import {Vector3,Shape,DoubleSide,MathUtils} from 'three'
 import Character from './Character'
 import Gallery,{spots,blocks} from './Gallery'
@@ -12,7 +12,7 @@ const turn=(o,a,dt)=>o.rotation.y+=Math.atan2(Math.sin(a-o.rotation.y),Math.cos(
 function go(c,x,z,v,dt){
  const p=c.g.position,dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz),s=Math.min(d,v*dt)
  if(d>.05){p.x+=dx/d*s;p.z+=dz/d*s;turn(c.g,Math.atan2(dx,dz),dt)}
- c.anim.speed=d>.05?s/dt:0;return d<=.05
+ c.anim.speed=d>.05&&dt>0?s/dt:0;return d<=.05
 }
 function Confetti(){
  const refs=useRef([])
@@ -22,7 +22,16 @@ function Confetti(){
  return bits.map((b,i)=><mesh key={i} ref={e=>refs.current[i]=e} scale={b.h?.13:.08}>{b.h?<shapeGeometry args={[heart]}/>:<planeGeometry args={[1,1.6]}/>}<meshBasicMaterial color={['#ff5c8a','#ffc2d4','#ffd36e','#fff'][i%4]} side={DoubleSide}/></mesh>)
 }
 export default function GameScene({phase,input,near,setNear,onPick,paused,onReady}){
- const v=useRef(),t=useRef(),vel=useRef(new Vector3()),look=useRef(new Vector3(0,1.5,0)),step=useRef(0),amb=useRef(),spot=useRef(),done=useRef(false)
+ const v=useRef(),t=useRef(),vel=useRef(new Vector3()),look=useRef(new Vector3(0,1.5,0)),step=useRef(0),amb=useRef(),spot=useRef(),done=useRef(false),yaw=useRef(0),gl=useThree(s=>s.gl)
+ useEffect(()=>{
+  let id=null,x=0
+  const down=e=>{id=e.pointerId;x=e.clientX}
+  const move=e=>{if(e.pointerId!==id)return;yaw.current-=(e.clientX-x)*.006;x=e.clientX}
+  const up=e=>{if(e.pointerId===id)id=null}
+  const el=gl.domElement
+  el.addEventListener('pointerdown',down);addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up)
+  return ()=>{el.removeEventListener('pointerdown',down);removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)}
+ },[gl])
  useEffect(()=>{v.current.g.position.set(0,0,4);t.current.g.position.set(.9,0,5.4);v.current.g.rotation.y=t.current.g.rotation.y=Math.PI},[])
  useFrame(({camera,size},delta)=>{
   const dt=Math.min(delta,.05),V=v.current,T=t.current,p=V.g.position,tall=size.width<size.height
@@ -40,6 +49,8 @@ export default function GameScene({phase,input,near,setNear,onPick,paused,onRead
   }else{
    const i=input.current,on=phase==='play'&&!paused
    const dir=new Vector3(on?i.x:0,0,on?i.z:0);if(dir.length()>1)dir.normalize()
+   const a=yaw.current,r=tall?7:5.2
+   dir.applyAxisAngle(new Vector3(0,1,0),a)
    vel.current.lerp(dir.multiplyScalar(3.6),1-Math.exp(-8*dt))
    p.addScaledVector(vel.current,dt);collide(p)
    const sp=vel.current.length();V.anim.speed=sp
@@ -49,7 +60,7 @@ export default function GameScene({phase,input,near,setNear,onPick,paused,onRead
    let n=spots.findIndex(s=>Math.hypot(p.x-s.x,p.z-s.z)<2.6);if(p.z<-13.5)n='end'
    if(n<0)n=null
    if(n!==near)setNear(n)
-   cam.set(MathUtils.clamp(p.x,-5,5),3.2,Math.min(p.z+(tall?7:5.2),7.7));aim.set(p.x,1.4,p.z-1)
+   cam.set(MathUtils.clamp(p.x+Math.sin(a)*r,-6.5,6.5),3.2,MathUtils.clamp(p.z+Math.cos(a)*r,-19.3,7.7));aim.set(p.x-Math.sin(a),1.4,p.z-Math.cos(a))
   }
   const s=1-Math.exp(-4*dt)
   camera.position.lerp(cam,s);look.current.lerp(aim,s);camera.lookAt(look.current)
