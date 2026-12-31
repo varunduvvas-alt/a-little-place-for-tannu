@@ -31,7 +31,7 @@ export default function App(){
  useEffect(()=>{
   const keys=new Set()
   const update=()=>{const h=(...a)=>a.some(k=>keys.has(k))?1:0;input.current={x:h('d','arrowright')-h('a','arrowleft'),z:h('s','arrowdown')-h('w','arrowup')}}
-  const down=e=>{const k=e.key.toLowerCase();if(k==='escape'){setView(null);if(phase==='propose'||phase==='yes')back()}if(k==='e'&&!e.repeat)act();keys.add(k);update()}
+  const down=e=>{const k=e.key.toLowerCase();if(k==='escape'){setView(null);if(view===null&&(phase==='propose'||phase==='yes'))back()}if(k==='e'&&!e.repeat)act();keys.add(k);update()}
   const up=e=>{keys.delete(e.key.toLowerCase());update()}
   const clear=()=>{keys.clear();update()}
   addEventListener('keydown',down);addEventListener('keyup',up);addEventListener('blur',clear)
@@ -46,7 +46,8 @@ export default function App(){
   <Canvas shadows dpr={[1,2]} camera={{position:[0,3.2,7.7],fov:55}}><GameScene phase={phase} input={input} near={near} setNear={setNear} onPick={open} paused={view!==null} onReady={()=>setReady(true)}/></Canvas>
   <div className={'intro'+(phase==='open'?'':' gone')}><h1>A LITTLE PLACE FOR TANNU</h1><p>Something special has been waiting for you...</p><button onClick={()=>{setPhase('play')}}>Start</button></div>
   {phase==='play'&&view===null&&<><Stick input={input}/><div className="hint">{near===null?'Walk to the glowing arch. WASD to move, drag to look':<button onClick={act}>{near==='end'?'Step into the light (E)':'View photo (E)'}</button>}</div></>}
-  {view!==null&&<div className="viewer" onClick={()=>setView(null)}><figure><img src={photos[view]} alt={'Tannu, photo '+(view+1)}/><button>Close</button></figure></div>}
+  {view!==null&&<div className="viewer" onClick={()=>setView(null)}><figure><img src={view===6?'images/tannu-07.jpg':photos[view]} alt={'Tannu, photo '+(view+1)}/><button>Close</button></figure></div>}
+  {view===null&&((phase==='propose'&&ready)||phase==='yes')&&<button className="peek" onClick={()=>setView(6)}>See my princess 👑</button>}
   {phase==='propose'&&ready&&<Proposal onYes={yes}/>}
   {phase==='yes'&&<div className="screen"><h2>YAYYYYY! 🥹❤️</h2><p>You just made my New Year special!</p><p>I can't wait for our date, Tannu! 💗</p><small>{mail}</small><br/><button className="yes" onClick={back}>Back to the gallery</button></div>}
  </>
