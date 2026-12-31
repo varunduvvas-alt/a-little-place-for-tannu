@@ -31,3 +31,4 @@ figure img{display:block;max-width:85vw;max-height:74dvh;margin-bottom:10px}
 .intro button{background:linear-gradient(135deg,#f6dca0,#c99a4e);color:#3b1426;box-shadow:0 0 30px #f6dca066}
 @media(orientation:landscape){.screen{left:auto;right:2vw;top:50%;translate:0 -50%;width:min(32vw,460px);min-width:270px}.screen h2{font-size:clamp(1.2rem,2.4vw,2rem)}}
 @media(orientation:portrait){.screen{top:auto;bottom:1dvh;max-height:46dvh;width:94vw}}
+@media(max-height:500px) and (orientation:landscape){.screen{font-size:.75rem;padding:.4rem .6rem;border-width:5px;width:36vw;min-width:240px}.screen h2{font-size:1.1rem}.yes{font-size:1rem;padding:.45rem 1.2rem}.dodge{height:60px}}
