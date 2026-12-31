@@ -43,6 +43,8 @@ export default function GameScene({phase,input,near,setNear,onPick,paused,onRead
  },[phase])
  useFrame(({camera,size},delta)=>{
   const dt=Math.min(delta,.05),V=v.current,T=t.current,p=V.g.position,tall=size.width<size.height
+  const fov=Math.max(55,2*MathUtils.radToDeg(Math.atan(.42*size.height/size.width)))
+  if(Math.abs(camera.fov-fov)>.1){camera.fov=fov;camera.updateProjectionMatrix()}
   const staged=phase==='propose'||phase==='yes'
   const cam=new Vector3(),aim=new Vector3()
   if(was.current&&!staged){
@@ -58,12 +60,12 @@ export default function GameScene({phase,input,near,setNear,onPick,paused,onRead
     if(V.anim.kneel===1&&!done.current){done.current=true;onReady()}
    }
    T.g.position.y=phase==='yes'?Math.abs(Math.sin(performance.now()/220))*.16:0
-   const orbit=phase==='yes'?Math.sin(performance.now()/2500)*.45:0,d=tall?7:4.8
+   const orbit=phase==='yes'?Math.sin(performance.now()/2500)*.45:0,d=tall?6:4.8
    cam.set(Math.sin(orbit)*d,1.9,-16.5+Math.cos(orbit)*d);aim.set(0,tall?.6:2.4,-16.5)
   }else{
    const i=input.current,on=phase==='play'&&!paused
    const dir=new Vector3(on?i.x:0,0,on?i.z:0);if(dir.length()>1)dir.normalize()
-   const a=yaw.current,r=tall?7:5.2
+   const a=yaw.current,r=tall?5.8:5.2
    dir.applyAxisAngle(new Vector3(0,1,0),a)
    vel.current.lerp(dir.multiplyScalar(3.6),1-Math.exp(-8*dt))
    p.addScaledVector(vel.current,dt);collide(p)
