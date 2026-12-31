@@ -1,0 +1,68 @@
+import {useEffect,useMemo,useRef} from 'react'
+import {useFrame} from '@react-three/fiber'
+import {Vector3,Shape,DoubleSide,MathUtils} from 'three'
+import Character from './Character'
+import Gallery,{spots,blocks} from './Gallery'
+import {tone} from '../sound'
+function collide(p){
+ p.x=MathUtils.clamp(p.x,-6.2,6.2);p.z=MathUtils.clamp(p.z,-17.5,7)
+ for(const [x,z,r] of [...blocks,[-5.9,-4.2,1],[5.9,-4.2,1]]){const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz);if(d&&d<r){p.x=x+dx/d*r;p.z=z+dz/d*r}}
+}
+const turn=(o,a,dt)=>o.rotation.y+=Math.atan2(Math.sin(a-o.rotation.y),Math.cos(a-o.rotation.y))*Math.min(1,dt*9)
+function go(c,x,z,v,dt){
+ const p=c.g.position,dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz),s=Math.min(d,v*dt)
+ if(d>.05){p.x+=dx/d*s;p.z+=dz/d*s;turn(c.g,Math.atan2(dx,dz),dt)}
+ c.anim.speed=d>.05?s/dt:0;return d<=.05
+}
+function Confetti(){
+ const refs=useRef([])
+ const heart=useMemo(()=>{const s=new Shape();s.moveTo(0,-1);s.bezierCurveTo(-1.8,.2,-.9,1.4,0,.5);s.bezierCurveTo(.9,1.4,1.8,.2,0,-1);return s},[])
+ const bits=useMemo(()=>Array.from({length:160},(_,i)=>({x:Math.random()*10-5,y:Math.random()*5,z:-19+Math.random()*5,v:.4+Math.random(),h:i%3===0})),[])
+ useFrame(({clock},dt)=>refs.current.forEach((m,i)=>{const b=bits[i];b.y=b.y<0?5:b.y-b.v*dt;m.position.set(b.x+Math.sin(clock.elapsedTime+i)*.2,b.y,b.z);m.rotation.set(b.h?0:clock.elapsedTime*b.v*3,Math.sin(clock.elapsedTime*2+i),i)}))
+ return bits.map((b,i)=><mesh key={i} ref={e=>refs.current[i]=e} scale={b.h?.13:.08}>{b.h?<shapeGeometry args={[heart]}/>:<planeGeometry args={[1,1.6]}/>}<meshBasicMaterial color={['#ff5c8a','#ffc2d4','#ffd36e','#fff'][i%4]} side={DoubleSide}/></mesh>)
+}
+export default function GameScene({phase,input,near,setNear,onPick,paused,onReady}){
+ const v=useRef(),t=useRef(),vel=useRef(new Vector3()),look=useRef(new Vector3(0,1.5,0)),step=useRef(0),amb=useRef(),spot=useRef(),done=useRef(false)
+ useEffect(()=>{v.current.g.position.set(0,0,4);t.current.g.position.set(.9,0,5.4);v.current.g.rotation.y=t.current.g.rotation.y=Math.PI},[])
+ useFrame(({camera,size},delta)=>{
+  const dt=Math.min(delta,.05),V=v.current,T=t.current,p=V.g.position,tall=size.width<size.height
+  const staged=phase==='propose'||phase==='yes'
+  const cam=new Vector3(),aim=new Vector3()
+  if(staged){
+   const a=go(V,-.7,-16.5,2.5,dt),b=go(T,.7,-16.5,2.5,dt)
+   if(a&&b){
+    turn(V.g,Math.PI/2,dt);turn(T.g,-Math.PI/2,dt)
+    V.anim.kneel=Math.min(1,V.anim.kneel+dt*.4)
+    if(V.anim.kneel===1&&!done.current){done.current=true;onReady()}
+   }
+   const orbit=phase==='yes'?Math.sin(performance.now()/2500)*.45:0,d=tall?7:4.8
+   cam.set(Math.sin(orbit)*d,1.9,-16.5+Math.cos(orbit)*d);aim.set(0,2.4,-16.5)
+  }else{
+   const i=input.current,on=phase==='play'&&!paused
+   const dir=new Vector3(on?i.x:0,0,on?i.z:0);if(dir.length()>1)dir.normalize()
+   vel.current.lerp(dir.multiplyScalar(3.6),1-Math.exp(-8*dt))
+   p.addScaledVector(vel.current,dt);collide(p)
+   const sp=vel.current.length();V.anim.speed=sp
+   if(sp>.2){turn(V.g,Math.atan2(vel.current.x,vel.current.z),dt);step.current+=dt;if(step.current>.36){step.current=0;tone(110,.08,.05)}}
+   const q=T.g.position,d=q.distanceTo(p)
+   if(d>1.6){go(T,p.x,p.z,Math.min(4,(d-1.5)*3),dt);collide(q)}else T.anim.speed=0
+   let n=spots.findIndex(s=>Math.hypot(p.x-s.x,p.z-s.z)<2.6);if(p.z<-13.5)n='end'
+   if(n<0)n=null
+   if(n!==near)setNear(n)
+   cam.set(MathUtils.clamp(p.x,-5,5),3.2,Math.min(p.z+(tall?7:5.2),7.7));aim.set(p.x,1.4,p.z-1)
+  }
+  const s=1-Math.exp(-4*dt)
+  camera.position.lerp(cam,s);look.current.lerp(aim,s);camera.lookAt(look.current)
+  amb.current.intensity=MathUtils.lerp(amb.current.intensity,phase==='propose'?.6:1.5,s)
+  spot.current.intensity=MathUtils.lerp(spot.current.intensity,staged?30:0,s)
+ })
+ return <>
+  <color attach="background" args={['#2a1620']}/>
+  <hemisphereLight ref={amb} intensity={1.5} color="#fff6f4" groundColor="#c99aa6"/>
+  <directionalLight position={[4,9,3]} intensity={1} castShadow shadow-mapSize={[1024,1024]} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={24} shadow-camera-bottom={-24}/>
+  <pointLight ref={spot} position={[0,3.5,-15]} color="#ffe3c2" intensity={0}/>
+  <Gallery near={near} onPick={i=>phase==='play'&&onPick(i)}/>
+  <Character ref={v} name="Varun"/><Character ref={t} name="Tannu" girl/>
+  {phase==='yes'&&<Confetti/>}
+ </>
+}
