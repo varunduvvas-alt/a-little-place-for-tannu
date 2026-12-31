@@ -3,7 +3,6 @@ import {useFrame,useThree} from '@react-three/fiber'
 import {Vector3,Shape,DoubleSide,MathUtils} from 'three'
 import Character from './Character'
 import Gallery,{spots,blocks} from './Gallery'
-import {tone} from '../sound'
 function collide(p){
  p.x=MathUtils.clamp(p.x,-6.2,6.2);p.z=MathUtils.clamp(p.z,-17.5,7)
  for(const [x,z,r] of [...blocks,[-5.9,-4.2,1],[5.9,-4.2,1]]){const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz);if(d&&d<r){p.x=x+dx/d*r;p.z=z+dz/d*r}}
@@ -22,7 +21,7 @@ function Confetti(){
  return bits.map((b,i)=><mesh key={i} ref={e=>refs.current[i]=e} scale={b.h?.13:.08}>{b.h?<shapeGeometry args={[heart]}/>:<planeGeometry args={[1,1.6]}/>}<meshBasicMaterial color={['#ff5c8a','#ffc2d4','#ffd36e','#fff'][i%4]} side={DoubleSide}/></mesh>)
 }
 export default function GameScene({phase,input,near,setNear,onPick,paused,onReady}){
- const v=useRef(),t=useRef(),vel=useRef(new Vector3()),look=useRef(new Vector3(0,1.5,0)),step=useRef(0),amb=useRef(),spot=useRef(),done=useRef(false),yaw=useRef(0),gl=useThree(s=>s.gl)
+ const v=useRef(),t=useRef(),vel=useRef(new Vector3()),look=useRef(new Vector3(0,1.5,0)),was=useRef(false),amb=useRef(),spot=useRef(),done=useRef(false),yaw=useRef(0),gl=useThree(s=>s.gl)
  useEffect(()=>{
   let id=null,x=0
   const down=e=>{id=e.pointerId;x=e.clientX}
@@ -37,6 +36,11 @@ export default function GameScene({phase,input,near,setNear,onPick,paused,onRead
   const dt=Math.min(delta,.05),V=v.current,T=t.current,p=V.g.position,tall=size.width<size.height
   const staged=phase==='propose'||phase==='yes'
   const cam=new Vector3(),aim=new Vector3()
+  if(was.current&&!staged){
+   V.anim.kneel=0;done.current=false;yaw.current=0;vel.current.set(0,0,0)
+   p.set(0,0,-11);T.g.position.set(.9,0,-9.4);V.g.rotation.y=T.g.rotation.y=Math.PI
+  }
+  was.current=staged
   if(staged){
    const a=go(V,-.7,-16.5,2.5,dt),b=go(T,.7,-16.5,2.5,dt)
    if(a&&b){
@@ -54,7 +58,7 @@ export default function GameScene({phase,input,near,setNear,onPick,paused,onRead
    vel.current.lerp(dir.multiplyScalar(3.6),1-Math.exp(-8*dt))
    p.addScaledVector(vel.current,dt);collide(p)
    const sp=vel.current.length();V.anim.speed=sp
-   if(sp>.2){turn(V.g,Math.atan2(vel.current.x,vel.current.z),dt);step.current+=dt;if(step.current>.36){step.current=0;tone(110,.08,.05)}}
+   if(sp>.2)turn(V.g,Math.atan2(vel.current.x,vel.current.z),dt)
    const q=T.g.position,d=q.distanceTo(p)
    if(d>1.6){go(T,p.x,p.z,Math.min(4,(d-1.5)*3),dt);collide(q)}else T.anim.speed=0
    let n=spots.findIndex(s=>Math.hypot(p.x-s.x,p.z-s.z)<2.6);if(p.z<-13.5)n='end'
